@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forge">
+<meta name="theme-color" content="#09090B">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>Forge</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0:#09090B;--bg-1:#0F0F13;--bg-2:rgba(255,255,255,0.04);--bg-3:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border-focus:rgba(249,115,22,0.5);
+  --text:#F0F0F5;--text-2:#8A8AA3;--text-3:#55556B;
+  --orange:#F97316;--orange-g:rgba(249,115,22,0.3);
+  --green:#22C55E;--green-g:rgba(34,197,94,0.15);
+  --blue:#3B82F6;--blue-g:rgba(59,130,246,0.15);
+  --red:#EF4444;--red-g:rgba(239,68,68,0.15);
+  --purple:#A855F7;--purple-g:rgba(168,85,247,0.15);
+  --cyan:#06B6D4;--cyan-g:rgba(6,182,212,0.15);
+  --r:14px;--r-sm:10px;
+  --safe-b:env(safe-area-inset-bottom,16px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Manrope',sans-serif;background:var(--bg-0);color:var(--text);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(249,115,22,0.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px;padding-top:env(safe-area-inset-top,16px);padding-bottom:calc(76px + var(--safe-b))}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(0.9);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fire{0%,100%{text-shadow:0 0 8px rgba(249,115,22,0.6)}50%{text-shadow:0 0 16px rgba(249,115,22,0.9)}}
+.fade-up{animation:fadeUp .4s ease both}
+.s1{animation-delay:.05s}.s2{animation-delay:.1s}.s3{animation-delay:.15s}.s4{animation-delay:.2s}
+
+.mono{font-family:'JetBrains Mono',monospace}
+.muted{color:var(--text-2)}.dim{color:var(--text-3)}
+
+.card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;transition:all .2s}
+.card:active{transform:scale(.98)}
+
+.input,.textarea{width:100%;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg-2);color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:border .2s}
+.input:focus,.textarea:focus{border-color:var(--border-focus)}
+.textarea{min-height:70px;resize:vertical}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8AA3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:var(--r-sm);border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;-webkit-user-select:none}
+.btn:active{transform:scale(.97)}
+.btn-o{background:linear-gradient(135deg,var(--orange),#FB923C);color:#fff;box-shadow:0 4px 20px var(--orange-g)}
+.btn-ghost{background:var(--bg-2);color:var(--text-2);border:1px solid var(--border)}
+.btn-sm{padding:8px 14px;font-size:12px}
+.btn-full{width:100%}
+.btn-icon{width:40px;height:40px;padding:0;border-radius:12px;background:none;border:none;color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+
+.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(9,9,11,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;padding:8px 12px calc(var(--safe-b));z-index:20}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:none;border:none;color:var(--text-3);font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;transition:color .2s}
+.tab.active{color:var(--orange)}
+.tab svg{width:22px;height:22px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.modal-sheet{background:linear-gradient(180deg,#18181B,#111114);border-radius:24px 24px 0 0;padding:24px 20px calc(20px + var(--safe-b));width:100%;max-width:480px;animation:slideUp .3s ease;max-height:85vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:0 auto 18px}
+
+.ring{width:80px;height:80px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--text-2);margin-top:4px;font-weight:600}
+
+.chart-bar{height:100%;border-radius:4px 4px 0 0;min-width:1px;transition:height .4s ease}
+.streak-fire{animation:fire 2s ease infinite}
+
+.log-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg-2);border-radius:var(--r-sm);margin-bottom:8px;border:1px solid var(--border)}
+.log-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ====== FORGE — Fitness Tracker PWA ======
+
+// --- State ---
+let S = {
+  tab: 'home', // home | run | gym | body | log
+  modal: null, // null | 'run' | 'gym' | 'body' | 'goal'
+  runs: [],
+  gym: [],
+  body: [],
+  goals: [],
+  editId: null,
+};
+
+// --- Persistence ---
+const STORE_KEY = 'forge_data';
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ runs: S.runs, gym: S.gym, body: S.body, goals: S.goals })); } catch(e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (d) { S.runs = d.runs || []; S.gym = d.gym || []; S.body = d.body || []; S.goals = d.goals || []; }
+  } catch(e) {}
+}
+
+// --- Helpers ---
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const today = () => new Date().toISOString().slice(0,10);
+const fmtDate = d => { const p = new Date(d+'T12:00:00'); return p.toLocaleDateString('es',{day:'numeric',month:'short'}); };
+const fmtDateFull = d => { const p = new Date(d+'T12:00:00'); return p.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}); };
+const $ = s => document.querySelector(s);
+const esc = s => { const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; };
+
+// --- Icons ---
+const IC = {
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  run:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="4" r="2"/><path d="M15.59 13.51l-1.59 6.49-4-1 1-4-3-2.5V8l4-1 3 3z"/><path d="M8 16l-3 4"/></svg>`,
+  gym:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><rect x="2" y="8" width="4" height="8" rx="1"/><rect x="18" y="8" width="4" height="8" rx="1"/><rect x="6" y="5" width="3" height="14" rx="1"/><rect x="15" y="5" width="3" height="14" rx="1"/></svg>`,
+  body:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  log:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  plus:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  trash:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+  fire:`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 23c-3.5 0-7-2.5-7-7 0-3.1 2-5.7 3.2-7.2.5-.6 1.4-.5 1.7.2l.8 1.8c.2.4.7.5 1 .2C13.3 9.6 14 7.5 14 5c0-.8-.1-1.5-.3-2.2-.2-.7.4-1.3 1.1-1.1C18.5 3.2 22 7.3 22 12c0 6-5 11-10 11z"/></svg>`,
+  target:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  trophy:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h2"/><path d="M18 9h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2"/><path d="M4 22h16"/><path d="M10 22V8h4v14"/><rect x="6" y="3" width="12" height="6" rx="1"/></svg>`,
+};
+
+// --- Streak Calculator ---
+function calcStreak() {
+  const allDates = new Set();
+  S.runs.forEach(r => allDates.add(r.date));
+  S.gym.forEach(g => allDates.add(g.date));
+  const sorted = [...allDates].sort().reverse();
+  if (!sorted.length) return 0;
+  let streak = 0;
+  let check = new Date(); check.setHours(12,0,0,0);
+  // Check if today or yesterday has entry
+  const todayStr = check.toISOString().slice(0,10);
+  const yest = new Date(check); yest.setDate(yest.getDate()-1);
+  const yestStr = yest.toISOString().slice(0,10);
+  if (!allDates.has(todayStr) && !allDates.has(yestStr)) return 0;
+  if (!allDates.has(todayStr)) check = yest;
+  for (let i = 0; i < 365; i++) {
+    const ds = check.toISOString().slice(0,10);
+    if (allDates.has(ds)) { streak++; check.setDate(check.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+// --- Weekly stats ---
+function weeklyRuns() {
+  const now = new Date(); now.setHours(12,0,0,0);
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    const dayRuns = S.runs.filter(r => r.date === ds);
+    const km = dayRuns.reduce((s,r) => s + (r.km||0), 0);
+    week.push({ day: d.toLocaleDateString('es',{weekday:'narrow'}), km, date: ds });
+  }
+  return week;
+}
+
+function weeklyGym() {
+  const now = new Date(); now.setHours(12,0,0,0);
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    const count = S.gym.filter(g => g.date === ds).length;
+    week.push({ day: d.toLocaleDateString('es',{weekday:'narrow'}), count, date: ds });
+  }
+  return week;
+}
+
+function thisWeekTotals() {
+  const now = new Date(); now.setHours(12,0,0,0);
+  const mon = new Date(now); mon.setDate(mon.getDate() - ((mon.getDay()+6)%7));
+  const monStr = mon.toISOString().slice(0,10);
+  const km = S.runs.filter(r => r.date >= monStr).reduce((s,r) => s + (r.km||0), 0);
+  const sessions = S.gym.filter(g => g.date >= monStr).length + S.runs.filter(r => r.date >= monStr).length;
+  const duration = S.runs.filter(r => r.date >= monStr).reduce((s,r) => s + (r.minutes||0), 0)
+    + S.gym.filter(g => g.date >= monStr).reduce((s,g) => s + (g.duration||0), 0);
+  return { km: km.toFixed(1), sessions, duration };
+}
+
+// --- Render ---
+function R() {
+  const app = $('#app');
+  let html = '';
+  switch(S.tab) {
+    case 'home': html = renderHome(); break;
+    case 'run': html = renderRun(); break;
+    case 'gym': html = renderGym(); break;
+    case 'body': html = renderBody(); break;
+    case 'log': html = renderLog(); break;
+  }
+  html += renderTabBar();
+  if (S.modal) html += renderModal();
+  app.innerHTML = html;
+  save();
+}
+
+function renderTabBar() {
+  const tabs = [
+    {id:'home',icon:IC.home,label:'Inicio'},
+    {id:'run',icon:IC.run,label:'Running'},
+    {id:'gym',icon:IC.gym,label:'Gym'},
+    {id:'body',icon:IC.body,label:'Cuerpo'},
+    {id:'log',icon:IC.log,label:'Historial'},
+  ];
+  return `<div class="tab-bar">${tabs.map(t => `<button class="tab ${S.tab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.icon}<span>${t.label}</span></button>`).join('')}</div>`;
+}
+
+// ====== HOME ======
+function renderHome() {
+  const streak = calcStreak();
+  const wk = thisWeekTotals();
+  const wr = weeklyRuns();
+  const maxKm = Math.max(...wr.map(w=>w.km), 1);
+  const lastWeight = S.body.length ? S.body[S.body.length-1].weight : null;
+  const prevWeight = S.body.length > 1 ? S.body[S.body.length-2].weight : null;
+  const weightDiff = lastWeight && prevWeight ? (lastWeight - prevWeight).toFixed(1) : null;
+
+  return `<div class="fade-up">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 0 18px">
+      <div>
+        <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#F0F0F5,var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Forge</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:2px">${fmtDateFull(today())}</div>
+      </div>
+      <div style="text-align:center">
+        <div class="mono ${streak>=3?'streak-fire':''}" style="font-size:28px;font-weight:800;color:${streak>0?'var(--orange)':'var(--text-3)'}">${streak}</div>
+        <div style="font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em">racha ${IC.fire}</div>
+      </div>
+    </div>
+
+    <!-- Weekly Stats -->
+    <div class="stat-grid fade-up s1">
+      <div class="stat-card"><div class="stat-val" style="color:var(--orange)">${wk.km}</div><div class="stat-label">km esta semana</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${wk.sessions}</div><div class="stat-label">sesiones</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${wk.duration}'</div><div class="stat-label">minutos</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--purple)">${lastWeight ? lastWeight+'<span style="font-size:13px">kg</span>' : '—'}</div><div class="stat-label">peso ${weightDiff ? (weightDiff>0?'<span style="color:var(--red)">+'+weightDiff+'</span>':'<span style="color:var(--green)">'+weightDiff+'</span>') : ''}</div></div>
+    </div>
+
+    <!-- Weekly Running Chart -->
+    <div class="card fade-up s2" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span style="font-size:13px;font-weight:700">Running semanal</span>
+        <span class="mono dim" style="font-size:11px">${wr.reduce((s,w)=>s+w.km,0).toFixed(1)} km</span>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:80px">
+        ${wr.map(w => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%">
+          <div style="flex:1;width:100%;display:flex;align-items:flex-end"><div class="chart-bar" style="width:100%;height:${w.km?Math.max(w.km/maxKm*100,8):4}%;background:${w.km?'linear-gradient(180deg,var(--orange),rgba(249,115,22,0.4))':'var(--bg-3)'}"></div></div>
+          <span style="font-size:10px;margin-top:5px;color:var(--text-3);font-weight:600">${w.day}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Goals -->
+    ${S.goals.length ? `<div class="fade-up s3" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:700">${IC.target} Objetivos</span>
+        <button class="btn btn-sm btn-ghost" onclick="openModal('goal')">${IC.plus}</button>
+      </div>
+      ${S.goals.map(g => {
+        const prog = calcGoalProgress(g);
+        const pct = Math.min(prog/g.target*100, 100);
+        return `<div class="card" style="margin-bottom:8px;padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:14px;font-weight:700">${esc(g.name)}</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="mono" style="font-size:12px;color:${pct>=100?'var(--green)':'var(--orange)'}">${prog.toFixed(1)}/${g.target}${g.unit}</span>
+              <button class="btn-icon" style="width:28px;height:28px;color:var(--red)" onclick="deleteGoal('${g.id}')">${IC.trash}</button>
+            </div>
+          </div>
+          <div style="height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${pct>=100?'var(--green)':'linear-gradient(90deg,var(--orange),#FB923C)'};border-radius:3px;transition:width .4s"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : `<div class="card fade-up s3" style="margin-top:12px;text-align:center;padding:24px;cursor:pointer" onclick="openModal('goal')">
+      <div style="color:var(--text-3);margin-bottom:6px">${IC.target}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text-2)">Añadir un objetivo</div>
+    </div>`}
+
+    <!-- Quick Add -->
+    <div style="display:flex;gap:8px;margin-top:16px" class="fade-up s4">
+      <button class="btn btn-o" style="flex:1" onclick="openModal('run')">${IC.plus} Running</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="openModal('gym')">${IC.plus} Gym</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="openModal('body')">${IC.plus} Peso</button>
+    </div>
+  </div>`;
+}
+
+function calcGoalProgress(g) {
+  const now = new Date(); now.setHours(12,0,0,0);
+  let start;
+  if (g.period === 'week') { start = new Date(now); start.setDate(start.getDate()-((start.getDay()+6)%7)); }
+  else { start = new Date(now.getFullYear(), now.getMonth(), 1); }
+  const startStr = start.toISOString().slice(0,10);
+  if (g.type === 'km') return S.runs.filter(r=>r.date>=startStr).reduce((s,r)=>s+(r.km||0),0);
+  if (g.type === 'sessions') return S.runs.filter(r=>r.date>=startStr).length + S.gym.filter(r=>r.date>=startStr).length;
+  if (g.type === 'gym') return S.gym.filter(r=>r.date>=startStr).length;
+  if (g.type === 'minutes') return S.runs.filter(r=>r.date>=startStr).reduce((s,r)=>s+(r.minutes||0),0) + S.gym.filter(g2=>g2.date>=startStr).reduce((s,g2)=>s+(g2.duration||0),0);
+  return 0;
+}
+
+// ====== RUNNING ======
+function renderRun() {
+  const sorted = [...S.runs].sort((a,b)=>b.date.localeCompare(a.date));
+  const totalKm = S.runs.reduce((s,r)=>s+(r.km||0),0);
+  const best = S.runs.length ? Math.min(...S.runs.filter(r=>r.pace).map(r=>r.pace)) : 0;
+  return `<div class="fade-up">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px">
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em">Running</div>
+      <button class="btn btn-o btn-sm" onclick="openModal('run')">${IC.plus} Registrar</button>
+    </div>
+    <div class="stat-grid fade-up s1">
+      <div class="stat-card"><div class="stat-val" style="color:var(--orange)">${totalKm.toFixed(1)}</div><div class="stat-label">km totales</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--cyan)">${S.runs.length}</div><div class="stat-label">carreras</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${best ? best.toFixed(2)+"'" : '—'}</div><div class="stat-label">mejor ritmo/km</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${S.runs.reduce((s,r)=>s+(r.minutes||0),0)}'</div><div class="stat-label">min totales</div></div>
+    </div>
+    <div style="margin-top:14px" class="fade-up s2">
+      ${sorted.length === 0 ? '<div style="text-align:center;padding:40px;color:var(--text-3)"><div style="font-size:36px;margin-bottom:8px">🏃</div><div style="font-size:14px;font-weight:600">Sin carreras registradas</div></div>' : ''}
+      ${sorted.map(r => `<div class="log-item">
+        <div class="log-dot" style="background:var(--orange)"></div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700">${r.km} km ${r.notes ? '<span class="muted" style="font-weight:400;font-size:12px">· '+esc(r.notes)+'</span>' : ''}</div>
+          <div class="mono dim" style="font-size:11px">${fmtDate(r.date)} · ${r.minutes}' ${r.pace ? '· '+r.pace.toFixed(2)+"'/km" : ''}</div>
+        </div>
+        <button class="btn-icon" style="color:var(--red);width:32px;height:32px" onclick="deleteRun('${r.id}')">${IC.trash}</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== GYM ======
+function renderGym() {
+  const sorted = [...S.gym].sort((a,b)=>b.date.localeCompare(a.date));
+  const totalSets = S.gym.reduce((s,g)=>s+g.exercises.reduce((s2,e)=>s2+e.sets,0),0);
+  return `<div class="fade-up">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px">
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em">Gimnasio</div>
+      <button class="btn btn-o btn-sm" onclick="openModal('gym')">${IC.plus} Sesión</button>
+    </div>
+    <div class="stat-grid fade-up s1">
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${S.gym.length}</div><div class="stat-label">sesiones</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--purple)">${totalSets}</div><div class="stat-label">series totales</div></div>
+    </div>
+    <div style="margin-top:14px" class="fade-up s2">
+      ${sorted.length === 0 ? '<div style="text-align:center;padding:40px;color:var(--text-3)"><div style="font-size:36px;margin-bottom:8px">🏋️</div><div style="font-size:14px;font-weight:600">Sin sesiones registradas</div></div>' : ''}
+      ${sorted.map(g => `<div class="card" style="padding:14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <span style="font-size:14px;font-weight:700">${esc(g.name || 'Sesión')}</span>
+            <span class="mono dim" style="font-size:11px;margin-left:8px">${fmtDate(g.date)} · ${g.duration}'</span>
+          </div>
+          <button class="btn-icon" style="color:var(--red);width:28px;height:28px" onclick="deleteGym('${g.id}')">${IC.trash}</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          ${g.exercises.map(e => `<span class="badge" style="background:var(--green-g);color:var(--green)">${esc(e.name)} ${e.sets}×${e.reps} ${e.weight?e.weight+'kg':''}</span>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== BODY ======
+function renderBody() {
+  const sorted = [...S.body].sort((a,b)=>b.date.localeCompare(a.date));
+  const latest = sorted[0];
+  const oldest = sorted[sorted.length-1];
+  const diff = latest && oldest && sorted.length > 1 ? (latest.weight - oldest.weight).toFixed(1) : null;
+  // Mini chart
+  const last14 = [...S.body].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
+  const minW = last14.length ? Math.min(...last14.map(b=>b.weight))-1 : 0;
+  const maxW = last14.length ? Math.max(...last14.map(b=>b.weight))+1 : 1;
+  const range = maxW - minW || 1;
+
+  return `<div class="fade-up">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px">
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em">Cuerpo</div>
+      <button class="btn btn-o btn-sm" onclick="openModal('body')">${IC.plus} Peso</button>
+    </div>
+    <div class="stat-grid fade-up s1">
+      <div class="stat-card"><div class="stat-val" style="color:var(--purple)">${latest ? latest.weight : '—'}<span style="font-size:13px">kg</span></div><div class="stat-label">peso actual</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:${diff && diff<0?'var(--green)':diff && diff>0?'var(--red)':'var(--text-3)'}">${diff ? (diff>0?'+':'')+diff : '—'}<span style="font-size:13px">kg</span></div><div class="stat-label">variación total</div></div>
+    </div>
+    ${last14.length > 1 ? `<div class="card fade-up s2" style="margin-top:12px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px">Evolución</div>
+      <svg viewBox="0 0 ${last14.length*30} 80" style="width:100%;height:80px;overflow:visible">
+        <polyline points="${last14.map((b,i) => `${i*30+15},${75 - ((b.weight-minW)/range)*65}`).join(' ')}" fill="none" stroke="var(--purple)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${last14.map((b,i) => `<circle cx="${i*30+15}" cy="${75 - ((b.weight-minW)/range)*65}" r="3.5" fill="var(--bg-0)" stroke="var(--purple)" stroke-width="2"/>`).join('')}
+        ${last14.map((b,i) => `<text x="${i*30+15}" y="10" text-anchor="middle" fill="var(--text-3)" font-size="8" font-family="JetBrains Mono">${b.weight}</text>`).join('')}
+      </svg>
+    </div>` : ''}
+    <div style="margin-top:14px" class="fade-up s3">
+      ${sorted.map(b => `<div class="log-item">
+        <div class="log-dot" style="background:var(--purple)"></div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700">${b.weight} kg</div>
+          <div class="mono dim" style="font-size:11px">${fmtDate(b.date)} ${b.notes ? '· '+esc(b.notes) : ''}</div>
+        </div>
+        <button class="btn-icon" style="color:var(--red);width:28px;height:28px" onclick="deleteBody('${b.id}')">${IC.trash}</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== LOG ======
+function renderLog() {
+  const all = [
+    ...S.runs.map(r => ({...r, _type:'run', _sort:r.date})),
+    ...S.gym.map(g => ({...g, _type:'gym', _sort:g.date})),
+    ...S.body.map(b => ({...b, _type:'body', _sort:b.date})),
+  ].sort((a,b) => b._sort.localeCompare(a._sort));
+
+  return `<div class="fade-up">
+    <div style="padding:20px 0 16px"><div style="font-size:22px;font-weight:900;letter-spacing:-.03em">Historial</div>
+    <div style="font-size:13px;color:var(--text-2);margin-top:2px">${all.length} registros</div></div>
+    ${all.length === 0 ? '<div style="text-align:center;padding:50px;color:var(--text-3)"><div style="font-size:40px;margin-bottom:8px">📋</div><div style="font-size:14px;font-weight:600">Sin registros aún</div></div>' : ''}
+    ${all.map(item => {
+      if (item._type === 'run') return `<div class="log-item fade-up"><div class="log-dot" style="background:var(--orange)"></div><div style="flex:1"><div style="font-size:14px;font-weight:700">🏃 ${item.km} km · ${item.minutes}'</div><div class="mono dim" style="font-size:11px">${fmtDate(item.date)} ${item.pace ? '· '+item.pace.toFixed(2)+"'/km" : ''} ${item.notes?'· '+esc(item.notes):''}</div></div></div>`;
+      if (item._type === 'gym') return `<div class="log-item fade-up"><div class="log-dot" style="background:var(--green)"></div><div style="flex:1"><div style="font-size:14px;font-weight:700">🏋️ ${esc(item.name||'Gym')} · ${item.duration}'</div><div class="mono dim" style="font-size:11px">${fmtDate(item.date)} · ${item.exercises.length} ejercicios</div></div></div>`;
+      if (item._type === 'body') return `<div class="log-item fade-up"><div class="log-dot" style="background:var(--purple)"></div><div style="flex:1"><div style="font-size:14px;font-weight:700">⚖️ ${item.weight} kg</div><div class="mono dim" style="font-size:11px">${fmtDate(item.date)} ${item.notes?'· '+esc(item.notes):''}</div></div></div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ====== MODALS ======
+function renderModal() {
+  let inner = '';
+  if (S.modal === 'run') inner = modalRun();
+  else if (S.modal === 'gym') inner = modalGym();
+  else if (S.modal === 'body') inner = modalBody();
+  else if (S.modal === 'goal') inner = modalGoal();
+  return `<div class="modal-overlay" onclick="closeModal()"><div class="modal-sheet" onclick="event.stopPropagation()"><div class="modal-handle"></div>${inner}</div></div>`;
+}
+
+function modalRun() {
+  return `
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px">🏃 Registrar carrera</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Distancia (km)</label><input class="input" id="m_km" type="number" step="0.1" placeholder="5.0"></div>
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Duración (min)</label><input class="input" id="m_min" type="number" placeholder="30"></div>
+    </div>
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Fecha</label>
+    <input class="input" id="m_date" type="date" value="${today()}" style="margin-bottom:10px">
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Notas (opcional)</label>
+    <input class="input" id="m_notes" placeholder="Ej: Cuesta arriba, buen ritmo..." style="margin-bottom:16px">
+    <button class="btn btn-o btn-full" onclick="saveRun()">Guardar</button>
+  `;
+}
+
+function modalGym() {
+  return `
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px">🏋️ Sesión de gimnasio</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Nombre sesión</label><input class="input" id="m_gname" placeholder="Ej: Torso"></div>
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Duración (min)</label><input class="input" id="m_gdur" type="number" placeholder="60"></div>
+    </div>
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Fecha</label>
+    <input class="input" id="m_gdate" type="date" value="${today()}" style="margin-bottom:12px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:8px">Ejercicios</div>
+    <div id="exList"></div>
+    <button class="btn btn-ghost btn-sm btn-full" onclick="addExField()" style="margin-bottom:14px">${IC.plus} Añadir ejercicio</button>
+    <button class="btn btn-o btn-full" onclick="saveGym()">Guardar sesión</button>
+    <script>addExField();addExField();addExField();<\/script>
+  `;
+}
+
+function modalBody() {
+  return `
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px">⚖️ Registrar peso</div>
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Peso (kg)</label>
+    <input class="input" id="m_weight" type="number" step="0.1" placeholder="75.0" style="margin-bottom:10px">
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Fecha</label>
+    <input class="input" id="m_bdate" type="date" value="${today()}" style="margin-bottom:10px">
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Notas (opcional)</label>
+    <input class="input" id="m_bnotes" placeholder="Ej: Después de desayunar..." style="margin-bottom:16px">
+    <button class="btn btn-o btn-full" onclick="saveBody()">Guardar</button>
+  `;
+}
+
+function modalGoal() {
+  return `
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px">${IC.target} Nuevo objetivo</div>
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Nombre</label>
+    <input class="input" id="m_goname" placeholder="Ej: Correr 20km esta semana" style="margin-bottom:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Tipo</label>
+        <select class="input" id="m_gotype"><option value="km">Kilómetros</option><option value="sessions">Sesiones totales</option><option value="gym">Sesiones gym</option><option value="minutes">Minutos</option></select></div>
+      <div><label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Objetivo</label><input class="input" id="m_gotarget" type="number" placeholder="20"></div>
+    </div>
+    <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Periodo</label>
+    <select class="input" id="m_goperiod" style="margin-bottom:16px"><option value="week">Semanal</option><option value="month">Mensual</option></select>
+    <button class="btn btn-o btn-full" onclick="saveGoal()">Crear objetivo</button>
+  `;
+}
+
+// --- Actions ---
+window.setTab = t => { S.tab = t; S.modal = null; R(); };
+window.openModal = m => { S.modal = m; R(); };
+window.closeModal = () => { S.modal = null; R(); };
+
+window.addExField = () => {
+  const list = document.getElementById('exList');
+  if (!list) return;
+  const div = document.createElement('div');
+  div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;margin-bottom:8px';
+  div.className = 'ex-row';
+  div.innerHTML = `<input class="input" placeholder="Ejercicio" style="padding:10px;font-size:13px"><input class="input" placeholder="Series" type="number" style="padding:10px;font-size:13px"><input class="input" placeholder="Reps" type="number" style="padding:10px;font-size:13px"><input class="input" placeholder="Kg" type="number" step="0.5" style="padding:10px;font-size:13px">`;
+  list.appendChild(div);
+};
+
+window.saveRun = () => {
+  const km = parseFloat($('#m_km')?.value);
+  const minutes = parseInt($('#m_min')?.value);
+  const date = $('#m_date')?.value || today();
+  const notes = $('#m_notes')?.value || '';
+  if (!km || !minutes) return;
+  const pace = minutes / km;
+  S.runs.push({ id: uid(), km, minutes, pace, date, notes });
+  S.modal = null; R();
+};
+
+window.saveGym = () => {
+  const name = $('#m_gname')?.value || '';
+  const duration = parseInt($('#m_gdur')?.value) || 0;
+  const date = $('#m_gdate')?.value || today();
+  const rows = document.querySelectorAll('.ex-row');
+  const exercises = [];
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const n = inputs[0]?.value;
+    const sets = parseInt(inputs[1]?.value) || 0;
+    const reps = parseInt(inputs[2]?.value) || 0;
+    const weight = parseFloat(inputs[3]?.value) || 0;
+    if (n && sets) exercises.push({ name: n, sets, reps, weight });
+  });
+  if (!exercises.length) return;
+  S.gym.push({ id: uid(), name, duration, date, exercises });
+  S.modal = null; R();
+};
+
+window.saveBody = () => {
+  const weight = parseFloat($('#m_weight')?.value);
+  const date = $('#m_bdate')?.value || today();
+  const notes = $('#m_bnotes')?.value || '';
+  if (!weight) return;
+  S.body.push({ id: uid(), weight, date, notes });
+  S.body.sort((a,b) => a.date.localeCompare(b.date));
+  S.modal = null; R();
+};
+
+window.saveGoal = () => {
+  const name = $('#m_goname')?.value || '';
+  const type = $('#m_gotype')?.value || 'km';
+  const target = parseFloat($('#m_gotarget')?.value) || 0;
+  const period = $('#m_goperiod')?.value || 'week';
+  if (!name || !target) return;
+  const units = { km:'km', sessions:'', gym:'', minutes:'min' };
+  S.goals.push({ id: uid(), name, type, target, period, unit: units[type] || '' });
+  S.modal = null; R();
+};
+
+window.deleteRun = id => { S.runs = S.runs.filter(r=>r.id!==id); R(); };
+window.deleteGym = id => { S.gym = S.gym.filter(g=>g.id!==id); R(); };
+window.deleteBody = id => { S.body = S.body.filter(b=>b.id!==id); R(); };
+window.deleteGoal = id => { S.goals = S.goals.filter(g=>g.id!==id); R(); };
+
+// --- Init ---
+load();
+R();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
